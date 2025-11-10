@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Laporan Keuangan UMKM</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #007bff;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .summary-card {
+            background-color: var(--light);
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .summary-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .summary-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .alert {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .flex-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .flex-item {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .info-box {
+            padding: 15px;
+            background-color: #e9f5fe;
+            border-left: 4px solid var(--info);
+            margin-bottom: 20px;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            
+            body {
+                background-color: white;
+            }
+            
+            .container {
+                padding: 0;
+            }
+            
+            .section {
+                box-shadow: none;
+                margin-bottom: 10px;
+            }
+        }
+
+        header h1 {
+    font-size: 22px; /* Ukuran default untuk desktop */
+    margin: 0;
+}
+
+header p {
+    font-size: 14px; /* Ukuran default untuk desktop */
+    margin: 5px 0 0;
+}
+        
+/* Gaya dasar untuk semua perangkat */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f5;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    background-color: #007bff;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.section {
+    background-color: white;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.tab {
+    padding: 10px 15px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.tab.active {
+    border-bottom: 3px solid #007bff;
+    color: #007bff;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    padding: 12px 8px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #f2f2f2;
+    font-weight: 600;
+}
+
+tr:hover {
+    background-color: #f5f5f5;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.summary-card {
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.summary-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.summary-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #007bff;
+}
+
+.alert {
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    display: none;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.flex-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.flex-item {
+    flex: 1;
+    min-width: 250px;
+}
+
+.info-box {
+    padding: 15px;
+    background-color: #e9f5fe;
+    border-left: 4px solid #17a2b8;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    height: 300px;
+    margin-bottom: 20px;
+}
+
+/* Gaya untuk menu navigasi bawah */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 0;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.bottom-nav .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: none;
+    background: none;
+    font-size: 14px;
+    color: var(--secondary);
+    cursor: pointer;
+    padding: 8px 12px;
+    transition: color 0.2s;
+}
+
+.bottom-nav .tab.active {
+    color: var(--primary);
+}
+
+.bottom-nav .tab .icon {
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.bottom-nav .tab span {
+    font-size: 12px;
+}
+
+/* Sesuaikan padding container agar konten tidak tertutup menu */
+.container {
+    padding-bottom: 80px; /* Sesuaikan dengan tinggi menu navigasi */
+}
+
+@media (max-width: 600px) {
+    .bottom-nav .tab {
+        font-size: 12px;
+        padding: 6px 8px;
+    }
+
+    .bottom-nav .tab .icon {
+        font-size: 18px;
+    }
+
+    .bottom-nav .tab span {
+        font-size: 10px;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistem Laporan Keuangan UMKM</h1>
+            <p>Kelola transaksi keuangan bisnis Anda dengan mudah</p>
+        </header>
+        
+        <div class="section no-print">
+            <div class="tabs">
+                <!-- Menu Navigasi Bawah -->
+<nav class="bottom-nav">
+    <button class="tab active" data-tab="transaksi">
+        <i class="icon">💰</i>
+        <span>Transaksi</span>
+    </button>
+    <button class="tab" data-tab="laporan">
+        <i class="icon">📊</i>
+        <span>Laporan</span>
+    </button>
+    <button class="tab" data-tab="analisis">
+        <i class="icon">📈</i>
+        <span>Analisis</span>
+    </button>
+    <button class="tab" data-tab="pengaturan">
+        <i class="icon">⚙️</i>
+        <span>Pengaturan</span>
+    </button>
+</nav>
+            </div>
+            
+            <div id="alert-success" class="alert alert-success">
+                Data berhasil disimpan!
+            </div>
+            
+            <div id="alert-danger" class="alert alert-danger">
+                Terjadi kesalahan! Silakan coba lagi.
+            </div>
+            
+            <!-- Tab Transaksi -->
+            <div id="transaksi" class="tab-content active">
+                <div class="flex-container">
+                    <div class="flex-item">
+                        <h2>Input Transaksi</h2>
+                        <form id="form-transaksi">
+                            <input type="hidden" id="edit-id" value="">
+                            
+                            <div class="form-group">
+                                <label for="tanggal">Tanggal</label>
+                                <input type="date" id="tanggal" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="jenis">Jenis Transaksi</label>
+                                <select id="jenis" required>
+                                    <option value="">Pilih Jenis</option>
+                                    <option value="Pemasukan">Pemasukan</option>
+                                    <option value="Pengeluaran">Pengeluaran</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="kategori">Kategori</label>
+                                <select id="kategori" required>
+                                    <option value="">Pilih Kategori</option>
+                                    <!-- Kategori Pemasukan -->
+                                    <option class="kategori-pemasukan" value="Penjualan">Penjualan</option>
+                                    <option class="kategori-pemasukan" value="Investasi">Investasi</option>
+                                    <option class="kategori-pemasukan" value="Pinjaman">Pinjaman</option>
+                                    <option class="kategori-pemasukan" value="Lainnya">Pemasukan Lainnya</option>
+                                    
+                                    <!-- Kategori Pengeluaran -->
+                                    <option class="kategori-pengeluaran" value="Gaji">Gaji Karyawan</option>
+                                    <option class="kategori-pengeluaran" value="Sewa">Sewa</option>
+                                    <option class="kategori-pengeluaran" value="Bahan Baku">Bahan Baku</option>
+                                    <option class="kategori-pengeluaran" value="Utilitas">Utilitas</option>
+                                    <option class="kategori-pengeluaran" value="Peralatan">Peralatan</option>
+                                    <option class="kategori-pengeluaran" value="Pajak">Pajak</option>
+                                    <option class="kategori-pengeluaran" value="Lainnya">Pengeluaran Lainnya</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="keterangan">Keterangan</label>
+                                <textarea id="keterangan" rows="3"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="jumlah">Jumlah (Rp)</label>
+                                <input type="number" id="jumlah" min="0" required>
+                            </div>
+                            
+                            
+                            
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary" id="btn-simpan">Simpan Transaksi</button>
+                                <button type="button" class="btn btn-danger" id="btn-batal" style="display: none;">Batal</button>
+                                
+                                    <button class="btn btn-danger" id="btn-hapus-semua">Hapus Semua Data</button>
+                        
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="flex-item">
+                        <h2>Ringkasan Keuangan</h2>
+                        <div class="summary-card">
+                            <div class="summary-title">Total Pemasukan</div>
+                            <div class="summary-value" id="total-pemasukan">Rp 0</div>
+                        </div>
+                        
+                        <div class="summary-card">
+                            <div class="summary-title">Total Pengeluaran</div>
+                            <div class="summary-value" id="total-pengeluaran">Rp 0</div>
+                        </div>
+                        
+                        <div class="summary-card">
+                            <div class="summary-title">Saldo</div>
+                            <div class="summary-value" id="saldo">Rp 0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2>Daftar Transaksi</h2>
+                <div class="form-group" style="max-width: 300px;">
+                    <input type="text" id="pencarian" placeholder="Cari transaksi...">
+                </div>
+                
+                <div style="overflow-x: auto;">
+                    <table id="tabel-transaksi">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal</th>
+                                <th>Kategori</th>
+                                <th>Keterangan</th>
+                                <th>Pemasukan</th>
+                                <th>Pengeluaran</th>
+                                <th>Saldo</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data transaksi akan ditampilkan di sini -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="form-group">
+                    <button class="btn btn-success" id="btn-export-excel">Export Excel</button>
+                    <button class="btn btn-warning" id="btn-export-pdf">Export PDF</button>
+                </div>
+            </div>
+            
+            <!-- Tab Laporan Keuangan -->
+            <div id="laporan" class="tab-content">
+                <h2>Laporan Keuangan</h2>
+                
+                <div class="flex-container">
+                    <div class="flex-item">
+                        <div class="form-group">
+                            <label for="periode-laporan">Periode Laporan</label>
+                            <select id="periode-laporan">
+                                <option value="semua">Semua Waktu</option>
+                                <option value="bulan-ini">Bulan Ini</option>
+                                <option value="bulan-lalu">Bulan Lalu</option>
+                                <option value="tahun-ini">Tahun Ini</option>
+                                <option value="kustom">Kustom</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-item" id="periode-kustom" style="display: none;">
+                        <div class="form-group">
+                            <label for="tanggal-mulai">Dari Tanggal</label>
+                            <input type="date" id="tanggal-mulai">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tanggal-akhir">Sampai Tanggal</label>
+                            <input type="date" id="tanggal-akhir">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button class="btn btn-primary" id="btn-tampilkan-laporan">Tampilkan Laporan</button>
+                </div>
+                
+                <div id="laporan-container">
+                    <h3>Laporan Laba Rugi</h3>
+                    <table id="tabel-laba-rugi">
+                        <thead>
+                            <tr>
+                                <th>Keterangan</th>
+                                <th>Jumlah (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="2"><strong>Pendapatan</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Penjualan</td>
+                                <td id="pendapatan-penjualan">0</td>
+                            </tr>
+                            <tr>
+                                <td>Pendapatan Lainnya</td>
+                                <td id="pendapatan-lainnya">0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Pendapatan</strong></td>
+                                <td id="total-pendapatan">0</td>
+                            </tr>
+                            
+                            <tr>
+                                <td colspan="2"><strong>Pengeluaran</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Gaji Karyawan</td>
+                                <td id="pengeluaran-gaji">0</td>
+                            </tr>
+                            <tr>
+                                <td>Bahan Baku</td>
+                                <td id="pengeluaran-bahan">0</td>
+                            </tr>
+                            <tr>
+                                <td>Sewa</td>
+                                <td id="pengeluaran-sewa">0</td>
+                            </tr>
+                            <tr>
+                                <td>Utilitas</td>
+                                <td id="pengeluaran-utilitas">0</td>
+                            </tr>
+                            <tr>
+                                <td>Peralatan</td>
+                                <td id="pengeluaran-peralatan">0</td>
+                            </tr>
+                            <tr>
+                                <td>Pajak</td>
+                                <td id="pengeluaran-pajak">0</td>
+                            </tr>
+                            <tr>
+                                <td>Pengeluaran Lainnya</td>
+                                <td id="pengeluaran-lainnya">0</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Pengeluaran</strong></td>
+                                <td id="total-pengeluaran-laporan">0</td>
+                            </tr>
+                            
+                            <tr>
+                                <td><strong>Laba / Rugi Bersih</strong></td>
+                                <td id="laba-rugi-bersih">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="form-group">
+                        <button class="btn btn-success" id="btn-export-laporan-excel">Export Excel</button>
+                        <button class="btn btn-warning" id="btn-export-laporan-pdf">Export PDF</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Analisis -->
+            <div id="analisis" class="tab-content">
+                <h2>Analisis Keuangan</h2>
+                
+                <div class="chart-container">
+                    <h3>Pemasukan vs Pengeluaran Bulanan</h3>
+                    <canvas id="chart-bulanan"></canvas>
+                </div>
+                
+                <div class="flex-container">
+                    <div class="flex-item">
+                        <h3>Distribusi Pendapatan</h3>
+                        <div id="chart-pendapatan"></div>
+                    </div>
+                    
+                    <div class="flex-item">
+                        <h3>Distribusi Pengeluaran</h3>
+                        <div id="chart-pengeluaran"></div>
+                    </div>
+                </div>
+                
+                <div class="info-box">
+                    <h3>Analisis Bisnis</h3>
+                    <div id="analisis-bisnis">
+                        <p>Silakan input transaksi untuk melihat analisis bisnis Anda.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab Pengaturan -->
+            <div id="pengaturan" class="tab-content">
+                <h2>Pengaturan</h2>
+                
+                <div class="section">
+                    <h3>Profil Usaha</h3>
+                    <form id="form-profil">
+                        <div class="form-group">
+                            <label for="nama-usaha">Nama Usaha</label>
+                            <input type="text" id="nama-usaha">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alamat">Alamat</label>
+                            <textarea id="alamat" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="telepon">Telepon</label>
+                            <input type="text" id="telepon">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email">
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">Simpan Profil</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="section">
+                    <h3>Kelola Data</h3>
+                    <div class="form-group">
+                        <button class="btn btn-warning" id="btn-backup">Backup Data</button>
+                        <button class="btn btn-primary" id="btn-restore">Restore Data</button>
+                        <input type="file" id="file-restore" style="display: none;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <button class="btn btn-danger" id="btn-reset">Reset Semua Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let transaksiData = JSON.parse(localStorage.getItem('transaksiData')) || [];
+        let profilUsaha = JSON.parse(localStorage.getItem('profilUsaha')) || {
+            nama: '',
+            alamat: '',
+            telepon: '',
+            email: ''
+        };
+        
+        // DOM Elements
+        const tabButtons = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const formTransaksi = document.getElementById('form-transaksi');
+        const tabelTransaksi = document.getElementById('tabel-transaksi');
+        const jenisTransaksi = document.getElementById('jenis');
+        const kategoriTransaksi = document.getElementById('kategori');
+        const btnBatal = document.getElementById('btn-batal');
+        const btnExportExcel = document.getElementById('btn-export-excel');
+        const btnExportPdf = document.getElementById('btn-export-pdf');
+        const periodeDropdown = document.getElementById('periode-laporan');
+        const periodeKustom = document.getElementById('periode-kustom');
+        const btnTampilkanLaporan = document.getElementById('btn-tampilkan-laporan');
+        const btnExportLaporanExcel = document.getElementById('btn-export-laporan-excel');
+        const btnExportLaporanPdf = document.getElementById('btn-export-laporan-pdf');
+        const formProfil = document.getElementById('form-profil');
+        const btnBackup = document.getElementById('btn-backup');
+        const btnRestore = document.getElementById('btn-restore');
+        const fileRestore = document.getElementById('file-restore');
+        const btnReset = document.getElementById('btn-reset');
+        const alertSuccess = document.getElementById('alert-success');
+        const alertDanger = document.getElementById('alert-danger');
+        const pencarian = document.getElementById('pencarian');
+        
+        // Tab Switching
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                button.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                
+                if (tabId === 'laporan') {
+                    updateLaporanKeuangan();
+                } else if (tabId === 'analisis') {
+                    updateAnalisisBisnis();
+                } else if (tabId === 'pengaturan') {
+                    loadProfilUsaha();
+                }
+            });
+        });
+        
+        // Init Form
+        function initKategori() {
+            const kategoriPemasukan = document.querySelectorAll('.kategori-pemasukan');
+            const kategoriPengeluaran = document.querySelectorAll('.kategori-pengeluaran');
+            
+            if (jenisTransaksi.value === 'Pemasukan') {
+                kategoriPemasukan.forEach(opt => opt.style.display = 'block');
+                kategoriPengeluaran.forEach(opt => opt.style.display = 'none');
+            } else if (jenisTransaksi.value === 'Pengeluaran') {
+                kategoriPemasukan.forEach(opt => opt.style.display = 'none');
+                kategoriPengeluaran.forEach(opt => opt.style.display = 'block');
+            } else {
+                kategoriPemasukan.forEach(opt => opt.style.display = 'block');
+                kategoriPengeluaran.forEach(opt => opt.style.display = 'block');
+            }
+            
+            kategoriTransaksi.value = '';
+        }
+        
+        // Event Listeners
+        jenisTransaksi.addEventListener('change', initKategori);
+        
+        formTransaksi.addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveTransaksi();
+        });
+        
+        btnBatal.addEventListener('click', resetForm);
+        
+        periodeDropdown.addEventListener('change', function() {
+            if (this.value === 'kustom') {
+                periodeKustom.style.display = 'block';
+            } else {
+                periodeKustom.style.display = 'none';
+            }
+        });
+        
+        btnTampilkanLaporan.addEventListener('click', updateLaporanKeuangan);
+        
+        formProfil.addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveProfilUsaha();
+        });
+        
+        btnBackup.addEventListener('click', backupData);
+        btnRestore.addEventListener('click', function() {
+            fileRestore.click();
+        });
+        
+        fileRestore.addEventListener('change', restoreData);
+        btnReset.addEventListener('click', resetData);
+        
+        btnExportExcel.addEventListener('click', function() {
+            exportTableToExcel(tabelTransaksi, 'transaksi_keuangan');
+        });
+        
+        btnExportPdf.addEventListener('click', function() {
+            exportTableToPDF(tabelTransaksi, 'transaksi_keuangan');
+        });
+        
+        btnExportLaporanExcel.addEventListener('click', function() {
+            exportTableToExcel(document.getElementById('tabel-laba-rugi'), 'laporan_keuangan');
+        });
+        
+        btnExportLaporanPdf.addEventListener('click', function() {
+            exportTableToPDF(document.getElementById('tabel-laba-rugi'), 'laporan_keuangan');
+        });
+        
+        pencarian.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            renderTransaksiTable(searchTerm);
+        });
+        
+        // Functions
+        function saveTransaksi() {
+            const editId = document.getElementById('edit-id').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const jenis = document.getElementById('jenis').value;
+            const kategori = document.getElementById('kategori').value;
+            const jumlah = parseInt(document.getElementById('jumlah').value);
+            const keterangan = document.getElementById('keterangan').value;
+            
+            if (!tanggal || !jenis || !kategori || !jumlah) {
+                showAlert('danger', 'Semua field harus diisi!');
+                return;
+            }
+            
+            const transaksi = {
+                id: editId ? editId : Date.now().toString(),
+                tanggal: tanggal,
+                jenis: jenis,
+                kategori: kategori,
+                jumlah: jumlah,
+                keterangan: keterangan
+            };
+            
+            if (editId) {
+                // Update existing
+                const index = transaksiData.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    transaksiData[index] = transaksi;
+                }
+            } else {
+                // Add new
+                transaksiData.push(transaksi);
+            }
+            
+            // Save and reset
+            localStorage.setItem('transaksiData', JSON.stringify(transaksiData));
+            resetForm();
+            renderTransaksiTable();
+            updateRingkasan();
+            showAlert('success', 'Transaksi berhasil disimpan!');
+        }
+        
+        function editTransaksi(id) {
+            const transaksi = transaksiData.find(item => item.id === id);
+            if (!transaksi) return;
+            
+            document.getElementById('edit-id').value = id;
+            document.getElementById('tanggal').value = transaksi.tanggal;
+            document.getElementById('jenis').value = transaksi.jenis;
+            initKategori();
+            document.getElementById('kategori').value = transaksi.kategori;
+            document.getElementById('jumlah').value = transaksi.jumlah;
+            document.getElementById('keterangan').value = transaksi.keterangan;
+            
+            document.getElementById('btn-simpan').textContent = 'Update Transaksi';
+            btnBatal.style.display = 'inline-block';
+            
+            // Scroll to form
+            formTransaksi.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function deleteTransaksi(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus transaksi ini?')) return;
+            
+            transaksiData = transaksiData.filter(item => item.id !== id);
+            localStorage.setItem('transaksiData', JSON.stringify(transaksiData));
+            renderTransaksiTable();
+            updateRingkasan();
+            showAlert('success', 'Transaksi berhasil dihapus!');
+        }
+        
+        function resetForm() {
+            document.getElementById('edit-id').value = '';
+            formTransaksi.reset();
+            document.getElementById('btn-simpan').textContent = 'Simpan Transaksi';
+            btnBatal.style.display = 'none';
+            initKategori();
+        }
+        
+        function renderTransaksiTable(searchTerm = '') {
+    const tbody = tabelTransaksi.getElementsByTagName('tbody')[0];
+    tbody.innerHTML = '';
+
+    let saldo = 0; // Variabel untuk menghitung saldo
+
+    // Filter and sort transactions
+    let filteredData = transaksiData;
+
+    if (searchTerm) {
+        filteredData = transaksiData.filter(item => 
+            item.tanggal.includes(searchTerm) || 
+            item.jenis.toLowerCase().includes(searchTerm) ||
+            item.kategori.toLowerCase().includes(searchTerm) ||
+            (item.keterangan && item.keterangan.toLowerCase().includes(searchTerm))
+        );
+    }
+
+    // Sort by date (newest first)
+    filteredData.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
+
+
+
+    if (filteredData.length === 0) {
+        const row = tbody.insertRow();
+        const cell = row.insertCell(0);
+        cell.colSpan = 8;
+        cell.textContent = searchTerm ? 'Tidak ada data yang sesuai dengan pencarian' : 'Belum ada data transaksi';
+        cell.style.textAlign = 'center';
+        cell.style.padding = '20px';
+        return;
+    }
+
+    filteredData.forEach((item, index) => {
+        const row = tbody.insertRow();
+
+        row.insertCell(0).textContent = index + 1;
+        row.insertCell(1).textContent = formatDate(item.tanggal);
+        row.insertCell(2).textContent = item.kategori;
+        row.insertCell(3).textContent = item.keterangan || '-';
+
+        // Pemasukan
+        const cellPemasukan = row.insertCell(4);
+        if (item.jenis === 'Pemasukan') {
+            cellPemasukan.textContent = formatCurrency(item.jumlah);
+            saldo += item.jumlah;
+        } else {
+            cellPemasukan.textContent = '-';
+        }
+
+        // Pengeluaran
+        const cellPengeluaran = row.insertCell(5);
+        if (item.jenis === 'Pengeluaran') {
+            cellPengeluaran.textContent = formatCurrency(item.jumlah);
+            saldo -= item.jumlah;
+        } else {
+            cellPengeluaran.textContent = '-';
+        }
+
+        // Saldo
+        const cellSaldo = row.insertCell(6);
+        cellSaldo.textContent = formatCurrency(saldo);
+
+        // Aksi
+        const cellAksi = row.insertCell(7);
+        cellAksi.innerHTML = `
+            <div class="action-buttons">
+                <button class="btn btn-primary btn-sm" onclick="editTransaksi('${item.id}')">Edit</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteTransaksi('${item.id}')">Hapus</button>
+            </div>
+        `;
+    });
+}
+        
+function updateRingkasan() {
+    let totalPemasukan = 0;
+    let totalPengeluaran = 0;
+
+    transaksiData.forEach(item => {
+        if (item.jenis === 'Pemasukan') {
+            totalPemasukan += item.jumlah;
+        } else if (item.jenis === 'Pengeluaran') {
+            totalPengeluaran += item.jumlah;
+        }
+    });
+
+    const saldo = totalPemasukan - totalPengeluaran;
+
+    document.getElementById('total-pemasukan').textContent = formatCurrency(totalPemasukan);
+    document.getElementById('total-pengeluaran').textContent = formatCurrency(totalPengeluaran);
+    document.getElementById('saldo').textContent = formatCurrency(saldo);
+
+    // Update saldo color
+    const saldoElement = document.getElementById('saldo');
+    saldoElement.style.color = saldo >= 0 ? 'green' : 'red';
+}
+        
+        function updateLaporanKeuangan() {
+            const periode = document.getElementById('periode-laporan').value;
+            let filteredData = [];
+            
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            const firstDayOfLastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+            const firstDayOfYear = new Date(today.getFullYear(), 0, 1);
+            
+            switch (periode) {
+                case 'bulan-ini':
+                    filteredData = transaksiData.filter(item => {
+                        const date = new Date(item.tanggal);
+                        return date >= firstDayOfMonth && date <= lastDayOfMonth;
+                    });
+                    break;
+                case 'bulan-lalu':
+                    filteredData = transaksiData.filter(item => {
+                        const date = new Date(item.tanggal);
+                        return date >= firstDayOfLastMonth && date <= lastDayOfLastMonth;
+                    });
+                    break;
+                case 'tahun-ini':
+                    filteredData = transaksiData.filter(item => {
+                        const date = new Date(item.tanggal);
+                        return date >= firstDayOfYear;
+                    });
+                    break;
+                case 'kustom':
+                    const tanggalMulai = new Date(document.getElementById('tanggal-mulai').value);
+                    const tanggalAkhir = new Date(document.getElementById('tanggal-akhir').value);
+                    
+                    if (isNaN(tanggalMulai.getTime()) || isNaN(tanggalAkhir.getTime())) {
+                        showAlert('danger', 'Silakan masukkan rentang tanggal yang valid!');
+                        return;
+                    }
+                    
+                    filteredData = transaksiData.filter(item => {
+                        const date = new Date(item.tanggal);
+                        return date >= tanggalMulai && date <= tanggalAkhir;
+                    });
+                    break;
+                default: // semua waktu
+                    filteredData = transaksiData;
+            }
+            
+            // Hitung laba rugi
+            let pendapatanPenjualan = 0;
+            let pendapatanLainnya = 0;
+            let pengeluaranGaji = 0;
+            let pengeluaranBahan = 0;
+            let pengeluaranSewa = 0;
+            let pengeluaranUtilitas = 0;
+            let pengeluaranPeralatan = 0;
+            let pengeluaranPajak = 0;
+            let pengeluaranLainnya = 0;
+            
+            filteredData.forEach(item => {
+                if (item.jenis === 'Pemasukan') {
+                    if (item.kategori === 'Penjualan') {
+                        pendapatanPenjualan += item.jumlah;
+                    } else {
+                        pendapatanLainnya += item.jumlah;
+                    }
+                } else if (item.jenis === 'Pengeluaran') {
+                    switch (item.kategori) {
+                        case 'Gaji':
+                            pengeluaranGaji += item.jumlah;
+                            break;
+                        case 'Bahan Baku':
+                            pengeluaranBahan += item.jumlah;
+                            break;
+                        case 'Sewa':
+                            pengeluaranSewa += item.jumlah;
+                            break;
+                        case 'Utilitas':
+                            pengeluaranUtilitas += item.jumlah;
+                            break;
+                        case 'Peralatan':
+                            pengeluaranPeralatan += item.jumlah;
+                            break;
+                        case 'Pajak':
+                            pengeluaranPajak += item.jumlah;
+                            break;
+                        default:
+                            pengeluaranLainnya += item.jumlah;
+                    }
+                }
+            });
+            
+            const totalPendapatan = pendapatanPenjualan + pendapatanLainnya;
+            const totalPengeluaran = pengeluaranGaji + pengeluaranBahan + pengeluaranSewa + 
+                                    pengeluaranUtilitas + pengeluaranPeralatan + pengeluaranPajak + pengeluaranLainnya;
+            const labaRugi = totalPendapatan - totalPengeluaran;
+            
+            // Update laporan
+            document.getElementById('pendapatan-penjualan').textContent = formatCurrency(pendapatanPenjualan);
+            document.getElementById('pendapatan-lainnya').textContent = formatCurrency(pendapatanLainnya);
+            document.getElementById('total-pendapatan').textContent = formatCurrency(totalPendapatan);
+            
+            document.getElementById('pengeluaran-gaji').textContent = formatCurrency(pengeluaranGaji);
+            document.getElementById('pengeluaran-bahan').textContent = formatCurrency(pengeluaranBahan);
+            document.getElementById('pengeluaran-sewa').textContent = formatCurrency(pengeluaranSewa);
+            document.getElementById('pengeluaran-utilitas').textContent = formatCurrency(pengeluaranUtilitas);
+            document.getElementById('pengeluaran-peralatan').textContent = formatCurrency(pengeluaranPeralatan);
+            document.getElementById('pengeluaran-pajak').textContent = formatCurrency(pengeluaranPajak);
+            document.getElementById('pengeluaran-lainnya').textContent = formatCurrency(pengeluaranLainnya);
+            document.getElementById('total-pengeluaran-laporan').textContent = formatCurrency(totalPengeluaran);
+            
+            const labaRugiElement = document.getElementById('laba-rugi-bersih');
+            labaRugiElement.textContent = formatCurrency(labaRugi);
+            labaRugiElement.style.color = labaRugi >= 0 ? 'green' : 'red';
+        }
+        
+        function updateAnalisisBisnis() {
+            // Untuk versi sederhana, hanya tampilkan data analisis dasar
+            const analisisBisnis = document.getElementById('analisis-bisnis');
+            
+            if (transaksiData.length === 0) {
+                analisisBisnis.innerHTML = '<p>Silakan input transaksi untuk melihat analisis bisnis Anda.</p>';
+                return;
+            }
+            
+            // Hitung data untuk analisis
+            let totalPemasukan = 0;
+            let totalPengeluaran = 0;
+            const kategoriPemasukan = {};
+            const kategoriPengeluaran = {};
+            
+            transaksiData.forEach(item => {
+                if (item.jenis === 'Pemasukan') {
+                    totalPemasukan += item.jumlah;
+                    kategoriPemasukan[item.kategori] = (kategoriPemasukan[item.kategori] || 0) + item.jumlah;
+                } else if (item.jenis === 'Pengeluaran') {
+                    totalPengeluaran += item.jumlah;
+                    kategoriPengeluaran[item.kategori] = (kategoriPengeluaran[item.kategori] || 0) + item.jumlah;
+                }
+            });
+            
+            const profit = totalPemasukan - totalPengeluaran;
+            const profitMargin = totalPemasukan > 0 ? (profit / totalPemasukan * 100) : 0;
+            
+            // Cari kategori terbesar
+            let topPemasukan = { kategori: '-', jumlah: 0 };
+            let topPengeluaran = { kategori: '-', jumlah: 0 };
+            
+            for (const [kategori, jumlah] of Object.entries(kategoriPemasukan)) {
+                if (jumlah > topPemasukan.jumlah) {
+                    topPemasukan = { kategori, jumlah };
+                }
+            }
+            
+            for (const [kategori, jumlah] of Object.entries(kategoriPengeluaran)) {
+                if (jumlah > topPengeluaran.jumlah) {
+                    topPengeluaran = { kategori, jumlah };
+                }
+            }
+            
+            // Prepare report text
+            let report = `
+                <div>
+                    <p><strong>Pendapatan vs Pengeluaran:</strong> ${formatCurrency(totalPemasukan)} vs ${formatCurrency(totalPengeluaran)}</p>
+                    <p><strong>Laba Bersih:</strong> ${formatCurrency(profit)} (Margin: ${profitMargin.toFixed(2)}%)</p>
+                    <p><strong>Sumber Pendapatan Utama:</strong> ${topPemasukan.kategori} (${formatCurrency(topPemasukan.jumlah)})</p>
+                    <p><strong>Pengeluaran Utama:</strong> ${topPengeluaran.kategori} (${formatCurrency(topPengeluaran.jumlah)})</p>
+                </div>
+            `;
+            
+            // Tampilkan analisis rekomendasi berdasarkan data
+            if (profit < 0) {
+                report += `
+                    <div style="margin-top: 15px;">
+                        <h4>Rekomendasi:</h4>
+                        <ul>
+                            <li>Bisnis Anda mengalami kerugian. Pertimbangkan untuk mengurangi pengeluaran pada kategori terbesar (${topPengeluaran.kategori}).</li>
+                            <li>Cari cara untuk meningkatkan pendapatan, terutama dari sumber utama (${topPemasukan.kategori}).</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (profitMargin < 10) {
+                report += `
+                    <div style="margin-top: 15px;">
+                        <h4>Rekomendasi:</h4>
+                        <ul>
+                            <li>Margin keuntungan Anda relatif rendah (${profitMargin.toFixed(2)}%). Pertimbangkan untuk meningkatkan harga atau efisiensi operasional.</li>
+                            <li>Analisis lebih lanjut pengeluaran ${topPengeluaran.kategori} untuk potensi penghematan.</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                report += `
+                    <div style="margin-top: 15px;">
+                        <h4>Rekomendasi:</h4>
+                        <ul>
+                            <li>Bisnis Anda menunjukkan profitabilitas yang baik dengan margin ${profitMargin.toFixed(2)}%.</li>
+                            <li>Pertimbangkan untuk berinvestasi kembali dalam pengembangan bisnis atau diversifikasi pendapatan.</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            analisisBisnis.innerHTML = report;
+        }
+        
+        function loadProfilUsaha() {
+            document.getElementById('nama-usaha').value = profilUsaha.nama || '';
+            document.getElementById('alamat').value = profilUsaha.alamat || '';
+            document.getElementById('telepon').value = profilUsaha.telepon || '';
+            document.getElementById('email').value = profilUsaha.email || '';
+        }
+        
+        function saveProfilUsaha() {
+            profilUsaha = {
+                nama: document.getElementById('nama-usaha').value,
+                alamat: document.getElementById('alamat').value,
+                telepon: document.getElementById('telepon').value,
+                email: document.getElementById('email').value
+            };
+            
+            localStorage.setItem('profilUsaha', JSON.stringify(profilUsaha));
+            showAlert('success', 'Profil usaha berhasil disimpan!');
+        }
+        
+        function backupData() {
+            const data = {
+                transaksi: transaksiData,
+                profil: profilUsaha,
+                timestamp: new Date().toISOString()
+            };
+            
+            const jsonString = JSON.stringify(data);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_keuangan_${formatDateFilename(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.transaksi && Array.isArray(data.transaksi)) {
+                        transaksiData = data.transaksi;
+                        localStorage.setItem('transaksiData', JSON.stringify(transaksiData));
+                    }
+                    
+                    if (data.profil) {
+                        profilUsaha = data.profil;
+                        localStorage.setItem('profilUsaha', JSON.stringify(profilUsaha));
+                    }
+                    
+                    renderTransaksiTable();
+                    updateRingkasan();
+                    loadProfilUsaha();
+                    
+                    showAlert('success', 'Data berhasil direstore!');
+                } catch (err) {
+                    showAlert('danger', 'File backup tidak valid!');
+                }
+            };
+            
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+        
+        function resetData() {
+            if (!confirm('PERHATIAN: Semua data akan dihapus dan tidak dapat dikembalikan! Lanjutkan?')) return;
+            
+            localStorage.removeItem('transaksiData');
+            localStorage.removeItem('profilUsaha');
+            
+            transaksiData = [];
+            profilUsaha = { nama: '', alamat: '', telepon: '', email: '' };
+            
+            renderTransaksiTable();
+            updateRingkasan();
+            loadProfilUsaha();
+            
+            showAlert('success', 'Semua data berhasil direset!');
+        }
+        
+        function showAlert(type, message) {
+            const alert = document.getElementById(`alert-${type}`);
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Utility Functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        
+        function formatDateFilename(date) {
+            return date.toISOString().split('T')[0];
+        }
+        
+        function formatCurrency(amount) {
+    return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0, // Hilangkan angka di belakang koma
+        maximumFractionDigits: 0  // Hilangkan angka di belakang koma
+    }).format(amount);
+}
+        
+     // Export Functions
+        function exportTableToExcel(table, filename) {
+            const dataType = 'application/vnd.ms-excel';
+            const tableHTML = table.outerHTML.replace(/ /g, '%20').replace(/<button.*?<\/button>/g, '');
+            
+            // Filename
+            filename = filename ? filename + '.xls' : 'export_data.xls';
+            
+            // Create download link element
+            const downloadLink = document.createElement('a');
+            document.body.appendChild(downloadLink);
+            
+            if (navigator.msSaveOrOpenBlob) {
+                const blob = new Blob(['\ufeff', tableHTML], { type: dataType });
+                navigator.msSaveOrOpenBlob(blob, filename);
+            } else {
+                // Create a link to the file
+                downloadLink.href = 'data:' + dataType + ', ' + tableHTML;
+                downloadLink.download = filename;
+                
+                // Click download link
+                downloadLink.click();
+            }
+            
+            document.body.removeChild(downloadLink);
+        }
+        
+        
+function exportTableToPDF(table, filename) {
+            // For a basic implementation, we'll use the browser's print function
+            const printWindow = window.open('', '_blank');
+            
+            
+            // Get profile data
+            const usahaName = profilUsaha.nama || 'UMKM';
+            const today = new Date().toLocaleDateString('id-ID');
+            
+            // Create print content
+            const printContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>${filename}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; }
+                        h1, h2 { text-align: center; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .footer { text-align: center; margin-top: 50px; font-size: 12px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>${usahaName}</h1>
+                    <h2>${table.id === 'tabel-transaksi' ? 'Daftar Transaksi' : 'Laporan Keuangan'}</h2>
+                    <p>Tanggal Laporan: ${today}</p>
+                    ${table.outerHTML.replace(/<button.*?<\/button>/g, '')}
+                    <div class="footer">
+                        <p>Sistem Laporan Keuangan UMKM - ${today}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.open();
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            
+            setTimeout(() => {
+                printWindow.print();
+            }, 1000);
+        }
+        
+        // Initialize
+        window.editTransaksi = editTransaksi;
+        window.deleteTransaksi = deleteTransaksi;
+        
+        initKategori();
+        renderTransaksiTable();
+        updateRingkasan();
+
+        function hapusSemuaData() {
+    // Konfirmasi sebelum menghapus semua data
+    if (!confirm('Apakah Anda yakin ingin menghapus semua data transaksi? Tindakan ini tidak dapat dibatalkan!')) {
+        return; // Batalkan jika pengguna tidak yakin
+    }
+
+    // Hapus data transaksi dari localStorage
+    localStorage.removeItem('transaksiData');
+
+    // Kosongkan array transaksiData
+    transaksiData = [];
+
+    // Perbarui tampilan tabel
+    renderTransaksiTable();
+
+    // Perbarui ringkasan keuangan
+    updateRingkasan();
+
+    // Tampilkan pesan sukses
+    showAlert('success', 'Semua data transaksi berhasil dihapus!');
+}
+
+document.getElementById('btn-hapus-semua').addEventListener('click', hapusSemuaData);
+
+function siapkanDataBulanan() {
+    const dataBulanan = {};
+
+    // Loop melalui data transaksi
+    transaksiData.forEach(transaksi => {
+        const tanggal = new Date(transaksi.tanggal);
+        const bulanTahun = `${tanggal.getFullYear()}-${String(tanggal.getMonth() + 1).padStart(2, '0')}`; // Format: YYYY-MM
+
+        if (!dataBulanan[bulanTahun]) {
+            dataBulanan[bulanTahun] = { pemasukan: 0, pengeluaran: 0 };
+        }
+
+        if (transaksi.jenis === 'Pemasukan') {
+            dataBulanan[bulanTahun].pemasukan += transaksi.jumlah;
+        } else if (transaksi.jenis === 'Pengeluaran') {
+            dataBulanan[bulanTahun].pengeluaran += transaksi.jumlah;
+        }
+    });
+
+    // Urutkan berdasarkan bulan
+    const bulanTerurut = Object.keys(dataBulanan).sort();
+    const labels = bulanTerurut.map(bulan => {
+        const [tahun, bulanAngka] = bulan.split('-');
+        const namaBulan = new Date(tahun, bulanAngka - 1).toLocaleString('id-ID', { month: 'long' });
+        return `${namaBulan} ${tahun}`;
+    });
+
+    const dataPemasukan = bulanTerurut.map(bulan => dataBulanan[bulan].pemasukan);
+    const dataPengeluaran = bulanTerurut.map(bulan => dataBulanan[bulan].pengeluaran);
+
+    return { labels, dataPemasukan, dataPengeluaran };
+}
+
+let chartBulanan;
+
+function gambarChartBulanan() {
+    const { labels, dataPemasukan, dataPengeluaran } = siapkanDataBulanan();
+
+    const ctx = document.getElementById('chart-bulanan').getContext('2d');
+
+    // Hapus chart sebelumnya jika ada
+    if (chartBulanan) {
+        chartBulanan.destroy();
+    }
+
+    // Buat chart baru
+    chartBulanan = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Pemasukan',
+                    data: dataPemasukan,
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'Pengeluaran',
+                    data: dataPengeluaran,
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Jumlah (Rp)'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Bulan'
+                    }
+                }
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Pemasukan vs Pengeluaran Bulanan'
+                }
+            }
+        }
+    });
+}
+
+tabButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        const tabId = button.getAttribute('data-tab');
+
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabContents.forEach(content => content.classList.remove('active'));
+
+        button.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+
+        if (tabId === 'analisis') {
+            gambarChartBulanan(); // Gambar chart saat tab analisis dibuka
+        }
+    });
+});
+
+
+        
+    </script>
+</body>
+</html>
